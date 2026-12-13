@@ -2,9 +2,9 @@
 
 // إعدادات الحملة: حدّث الرابط والرقم المعلن قبل النشر.
 const CONFIG = {
-  OFFICIAL_CAMPAIGN_URL: "https://x.com/hashtag/100%D9%85%D9%84%D9%8A%D9%88%D9%86_%D8%B5%D9%88%D8%AA", // مثال: https://example.org/campaign (ضع الرابط الرسمي فقط)
+  OFFICIAL_CAMPAIGN_URL: "https://x.com/hashtag/100%D9%85%D9%84%D9%8A%D9%88%D9%86_%D8%B5%D9%88%D8%AA",
   TARGET_VOTES: 100000000,
-  // اتركها null إلى أن يتوفر رقم معلن موثوق. هذا الرقم يُحدّث يدوياً أو من مصدر بيانات موثوق.
+  // اتركها null إلى أن يتوفر رقم معلن موثوق. يُحدّث يدوياً أو من مصدر بيانات موثوق.
   CURRENT_REPORTED_VOTES: null,
   DEFAULT_SHARE_TEXT: "أشارككم حملة «100 مليون صوت للفلسطيني على دخول الكرفانات». شاركوا الرابط وساعدوا الرسالة توصل أبعد:",
   UTM_CAMPAIGN: "million_voice_caravans",
@@ -18,12 +18,16 @@ function formatNumber(value) {
   return new Intl.NumberFormat("ar-SA").format(value);
 }
 
-function campaignUrlFor(channel) {
+function selectedBranch() {
+  return document.querySelector('input[name="branch"]:checked')?.value || "عام";
+}
+
+function campaignUrlFor(channel, branch = selectedBranch()) {
   const base = new URL(CONFIG.OFFICIAL_CAMPAIGN_URL);
   base.searchParams.set("utm_source", channel);
   base.searchParams.set("utm_medium", "share");
   base.searchParams.set("utm_campaign", CONFIG.UTM_CAMPAIGN);
-  base.searchParams.set("utm_content", `share_button_${channel}`);
+  base.searchParams.set("utm_content", `${branch}_${channel}`);
   return base.toString();
 }
 
@@ -32,33 +36,39 @@ function shareMessage(channel) {
 }
 
 function setUpShareLinks() {
+  const notice = $("#setup-notice");
+  const officialLink = $("#official-link");
   if (!CONFIG.OFFICIAL_CAMPAIGN_URL) {
-    $("#setup-notice").hidden = false;
-    $("#official-link").setAttribute("aria-disabled", "true");
-    $("#official-link").addEventListener("click", (event) => event.preventDefault());
+    notice.hidden = false;
+    officialLink.setAttribute("aria-disabled", "true");
+    officialLink.addEventListener("click", (event) => event.preventDefault());
     return;
   }
 
-  let parsed;
   try {
-    parsed = new URL(CONFIG.OFFICIAL_CAMPAIGN_URL);
+    const parsed = new URL(CONFIG.OFFICIAL_CAMPAIGN_URL);
     if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
   } catch {
-    $("#setup-notice").hidden = false;
-    $("#setup-notice").textContent = "رابط الحملة في OFFICIAL_CAMPAIGN_URL غير صالح. أدخل رابطاً كاملاً يبدأ بـ https://.";
-    $("#official-link").setAttribute("aria-disabled", "true");
-    $("#official-link").addEventListener("click", (event) => event.preventDefault());
+    notice.hidden = false;
+    notice.textContent = "رابط الحملة في OFFICIAL_CAMPAIGN_URL غير صالح. أدخل رابطاً كاملاً يبدأ بـ https://.";
+    officialLink.setAttribute("aria-disabled", "true");
+    officialLink.addEventListener("click", (event) => event.preventDefault());
     return;
   }
 
-  const destination = campaignUrlFor("direct");
-  $("#official-link").href = destination;
-  $("#share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(shareMessage("whatsapp"))}`;
-  $("#share-x").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(CONFIG.DEFAULT_SHARE_TEXT)}&url=${encodeURIComponent(campaignUrlFor("x"))}`;
-  $("#share-telegram").href = `https://t.me/share/url?url=${encodeURIComponent(campaignUrlFor("telegram"))}&text=${encodeURIComponent(CONFIG.DEFAULT_SHARE_TEXT)}`;
+  function refreshShareLinks() {
+    officialLink.href = campaignUrlFor("direct");
+    $("#share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(shareMessage("whatsapp"))}`;
+    $("#share-x").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(CONFIG.DEFAULT_SHARE_TEXT)}&url=${encodeURIComponent(campaignUrlFor("x"))}`;
+    $("#share-telegram").href = `https://t.me/share/url?url=${encodeURIComponent(campaignUrlFor("telegram"))}&text=${encodeURIComponent(CONFIG.DEFAULT_SHARE_TEXT)}`;
+  }
 
+  refreshShareLinks();
+  document.querySelectorAll('input[name="branch"]').forEach((input) => {
+    input.addEventListener("change", refreshShareLinks);
+  });
   ["#official-link", "#share-whatsapp", "#share-x", "#share-telegram"].forEach((selector) => {
-    $(selector).addEventListener("click", () => incrementCounter());
+    $(selector).addEventListener("click", incrementCounter);
   });
 }
 
@@ -82,9 +92,9 @@ async function copyShareMessage() {
     status.textContent = "أضف رابط الحملة الرسمي في إعدادات الصفحة أولاً.";
     return;
   }
-  const message = shareMessage("copy");
+
   try {
-    await navigator.clipboard.writeText(message);
+    await navigator.clipboard.writeText(shareMessage("copy"));
     status.textContent = "تم نسخ الرسالة والرابط المميز بنجاح. الصقهما في المكان الذي تريد المشاركة فيه.";
   } catch {
     status.textContent = "تعذر النسخ تلقائياً. انسخ الرابط الظاهر في الرسالة من إعدادات المتصفح أو افتح الصفحة عبر HTTPS.";
@@ -107,7 +117,7 @@ function renderProgress() {
   }
   const percent = target > 0 ? Math.min((current / target) * 100, 100) : 0;
   $("#current-votes").textContent = formatNumber(current);
-  $("#progress-label").textContent = `التقدم من الرقم المعلن نحو الهدف`;
+  $("#progress-label").textContent = "التقدم من الرقم المعلن نحو الهدف";
   $("#progress-percent").textContent = `${new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 1 }).format(percent)}٪`;
   $("#progress-fill").style.width = `${percent}%`;
   bar.setAttribute("aria-valuenow", String(Math.round(percent)));
