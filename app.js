@@ -3,7 +3,7 @@
 // إعدادات الحملة: حدّث الرابط والرقم المعلن قبل النشر.
 const CONFIG = {
   OFFICIAL_CAMPAIGN_URL: "https://x.com/hashtag/100%D9%85%D9%84%D9%8A%D9%88%D9%86_%D8%B5%D9%88%D8%AA", // مثال: https://example.org/campaign (ضع الرابط الرسمي فقط)
-  TARGET_VOTES: 1000000,
+  TARGET_VOTES: 100000000,
   // اتركها null إلى أن يتوفر رقم معلن موثوق. هذا الرقم يُحدّث يدوياً أو من مصدر بيانات موثوق.
   CURRENT_REPORTED_VOTES: null,
   DEFAULT_SHARE_TEXT: "أشارككم حملة «مليون صوت للفلسطيني على دخول الكرفانات». شاركوا الرابط وساعدوا الرسالة توصل أبعد:",
