@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 // إعدادات الحملة: حدّث الرابط والرقم المعلن قبل النشر.
 const CONFIG = {
@@ -6,7 +6,7 @@ const CONFIG = {
   TARGET_VOTES: 100000000,
   // اتركها null إلى أن يتوفر رقم معلن موثوق. هذا الرقم يُحدّث يدوياً أو من مصدر بيانات موثوق.
   CURRENT_REPORTED_VOTES: null,
-  DEFAULT_SHARE_TEXT: "أشارككم حملة «مليون صوت للفلسطيني على دخول الكرفانات». شاركوا الرابط وساعدوا الرسالة توصل أبعد:",
+  DEFAULT_SHARE_TEXT: "أشارككم حملة «100 مليون صوت للفلسطيني على دخول الكرفانات». شاركوا الرابط وساعدوا الرسالة توصل أبعد:",
   UTM_CAMPAIGN: "million_voice_caravans",
   COUNTER_STORAGE_KEY: "million-voice-share-count-v1"
 };
